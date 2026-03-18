@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BLS Archive</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #101827;
+            --accent: #2563eb;
+            --bg: #f3f4f6;
+            --card: #ffffff;
+            --text-dark: #1f2937;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            display: flex;
+            background: var(--bg);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Sidebar Kiri */
+        .sidebar {
+            width: 280px;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 2px 0 10px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-header {
+            padding: 25px;
+            border-bottom: 1px solid #374151;
+            text-align: center;
+        }
+
+        .sidebar-header h2 { font-size: 18px; margin: 0; color: var(--accent); letter-spacing: 1px; }
+
+        .nav-menu { flex: 1; padding: 20px 0; overflow-y: auto; }
+
+        .nav-link {
+            padding: 12px 25px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            cursor: pointer;
+            transition: 0.3s;
+            color: #9ca3af;
+            font-size: 14px;
+        }
+
+        .nav-link:hover, .nav-link.active {
+            background: #1f2937;
+            color: white;
+            border-left: 4px solid var(--accent);
+        }
+
+        /* Main Content Area */
+        .main {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            scroll-behavior: smooth;
+        }
+
+        /* Header & Stats */
+        .header-box {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .stats { display: flex; gap: 15px; }
+        .stat-card {
+            background: var(--card);
+            padding: 10px 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            font-size: 13px;
+        }
+
+        /* Content Sections */
+        .section {
+            background: var(--card);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: var(--primary);
+            border-bottom: 2px solid var(--bg);
+            padding-bottom: 10px;
+        }
+
+        .row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f9fafb;
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border: 1px solid #e5e7eb;
+            transition: 0.2s;
+        }
+
+        .row:hover { border-color: var(--accent); background: #f0f7ff; }
+
+        .text { font-size: 14px; color: var(--text-dark); line-height: 1.5; }
+
+        .copy-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .copy-btn:hover { background: var(--accent); }
+
+        /* Label Khusus */
+        .plain-text { padding: 10px 15px; font-size: 13px; color: #4b5563; line-height: 1.6; white-space: pre-wrap; }
+
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #101827;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 6px;
+            display: none;
+            z-index: 1000;
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .footer { margin-top: 50px; text-align: center; font-size: 12px; color: #9ca3af; }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <div class="sidebar-header">
+        <h2>RP BLS KIT</h2>
+        <small>by MuhamadSoleh</small>
+    </div>
+    <div class="nav-menu">
+        <div class="nav-link" onclick="sc('sec1')"><i class="fas fa-stethoscope"></i> Respon & damages</div>
+        <div class="nav-link" onclick="sc('sec2')"><i class="fas fa-droplet"></i> Pendarahan & Teknik</div>
+        <div class="nav-link" onclick="sc('sec3')"><i class="fas fa-wind"></i> ABC (Airway & Breathing)</div>
+        <div class="nav-link" onclick="sc('sec4')"><i class="fas fa-heartbeat"></i> Circulation & CPR</div>
+        <div class="nav-link" onclick="sc('sec5')"><i class="fas fa-band-aid"></i> Luka & Fraktur</div>
+    </div>
+</div>
+
+<div class="main">
+    <div class="header-box">
+        <h1 style="font-size: 20px;">Dashboard Dokumentasi RP</h1>
+        <div class="stats">
+            <div class="stat-card">Kunjungan: <b id="v">0</b></div>
+            <div class="stat-card">Salin: <b id="c">0</b></div>
+        </div>
+    </div>
+
+    <div class="section" id="sec1">
+        <div class="section-title">Respon & damages</div>
+         <div class="row"><div class="text">/me mengambil bls dari dalam radio car lalu membawanya mengarah korban dan menaruhnya</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me mengambil Nitrile Gloves dari BLS kit lalu memakainya dikedua tangan.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me mengecek responsif dari korban. (( kalau udah RP ini, di IC tanya "bisa dengar suara saya pak" dll ))</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="plain-text">Alert = respon dengan baik
+Verbal = hanya merasakan rangsangan suara
+Pain Stimuli = rangsangan otot, cubitan
+Unresponsive = tidak ada respon sama sekali</div>
+        <div class="row"><div class="text">/me mencubit otot tangan korban secara perlahan.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/do ada reaksi?</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me memeriksa kondisi korban dengan sangat teliti.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">((/damages)) (( kalau korban GSW dan open fracture, sudah pasti ada pendarahan. jadi langsung ke skema DEAT Dirrect Pressure ))</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+    </div>
+
+    <div class="section" id="sec2">
+        <div class="section-title">Pendarahan (Bleeding)</div>
+        <div class="row"><div class="text">/me mengambil trauma scissors dan trauma dressing dari dalam BLS.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me memotong pakaian korban yang menghalangi pendarahan menggunakan trauma scissors.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me meletakkan trauma dressing di luka pendarahan korban lalu menekannya hingga pendarahan terhenti.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/do apakah pendarahan telah terhenti?</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="plain-text">teknik dibawah digunakan ketika pendarahan masih ada</div>
+        <div class="row"><div class="text">/me mengangkat lengan korban yang mengalami pendarahan lebih tinggi daripada jantung.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/do apakah pendarahan telah terhenti?</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me memberikan tekanan dengan menutup aliran darah di salah satu pembuluh darah korban.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/do Apakah pendarahan dapat dihentikan?</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me mengambil tourniquet dari dalam BLS.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me memakaikan Tourniquet di atas luka korban.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/do apakah pendarahan berhenti?</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="plain-text">//teknik CRoC, buat luka di area groin</div>
+        <div class="row"><div class="text">/me mengambil CRoC dari dalam BLS lalu merakit CRoC tersebut.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me meletakkan CRoC di area luka yang mengalami pendarahan.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me memposisikan lengan mendatar CRoC di atas luka pendarahan.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me memastikan kepala cakram CRoC menyentuh luka pendarahan.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me memutar T-Handle, memberikan tekanan hingga pendarahan terhenti.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me apakah pendarahan telah terhenti?</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+    </div>
+
+    <div class="section" id="sec3">
+        <div class="section-title">ABC - Airway & Breathing</div>
+        <div class="plain-text">//ABC bagian A = Airway. ada 2 teknik Head Tilt dan Jaw Trust. JANGAN LUPA, KALAU KORBAN ALERT, SURUH AJA BUKA MULUTNYA</div>
+        <div class="row"><div class="text">/me meletakkan tangan kanan di dahi korban dan tangan kiri di dagu korban.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me memberikan tekanan dengan pelan hingga airway terbuka</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me mengambil Flashlight dari dalam BLS, menyalakkannya lalu memeriksa Airway Korban.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/do apakah ada halangan di Airway korban?</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me memiringkan tubuh dan kepala korban, lalu memijat leher belakang korban hingga halangan korban keluar</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/do apakah halangan pada airway berhasil keluar?</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me mengambil tweezer dari dalam bls ini kalau mau pake tewwzer</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me memasukkan tangan ke dalam mulut korban dan meraih halangan pada airway korban.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me mencoba untuk mengeluarkan halangan pada airway korban.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/do apakah halangan berhasil keluar?</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="plain-text">//ABC bagian B = Breathing. jika responsive korban A atau V, pakai cara ini</div>
+        <div class="row"><div class="text">/me meletakkan kedua jarinya di hidung korban lalu sambil melihat pergerakan perut korban, menghitung pernafasan korban.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me mengambil stetoskop dari dalam BLS lalu memasangnnya ditelinga.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me menempatkan membran stetoskop ke bagian dinding dada korban.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/do berapa jumlah pernafasan korban? 12-20 LPM Normal.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me mendekatkan telinganya ke atas mulut pasien sambil melihat ke arah dada pasien lalu mendengar suara pernafasannya.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me mengambil SFM dari BLS lalu meletakkannya disamping.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me memasangkan SFM ke mulut dan hidung pasien, lalu mengamankannya dengan memasang pengait dibelakang kepala pasien.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me menyambungkan kabel SFM ke canister, memutar katupnya ke arah 10L/M.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me mengeluarkan Nasal Cannula dari dalam BLS.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me memutar katup pada canister ke 4L/M.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me memasukkan ujung Nasal Cannula ke lubang hidung korban.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me memasangkan Non-rebreather mask di sekitaran mulut dan hidung pasien lalu mengamankannya.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+    </div>
+
+    <div class="section" id="sec4">
+        <div class="section-title">ABC - Circulation & CPR</div>
+        <div class="row"><div class="text">/me meletakkan jari telunjuk dan jari tengahnya ke carotid artery korban, memeriksa denyut nadinya.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/do berapa denyut nadi permenit korban? 60-100 Normal.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="plain-text">Cardiopulmonary Resuscitation (CPR) - jika dibawah normal, gunakan cara ini</div>
+        <div class="row"><div class="text">/me mengeluarkan BVM dari dalam BLS.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me memposisikan kedua tangannya di atas dada pasien dan memberikan tekanan 30x per menit sembari memompa balon BVM 2x</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/do berapa denyut nadi korban setelah dilakukan BVM dan CPR? 60-100 Normal</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me mengambil AED dari dalam Ambulance.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me menyalakan AED tersebut, lalu meletakkan Pads AED di atas dada pasien.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/do AED otomatis akan memberikkan shock.</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+    </div>
+
+    <div class="section" id="sec5">
+        <div class="section-title">Trauma, Luka Bakar & Fraktur</div>
+        <div class="row"><div class="text">/me mengambil saline solution dan cutton pad dari BLS</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me menuangkan saline solution keatas cutton pad lalu mengoleskannya ke luka korban</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me mengambil gauze pad dan medical tape dari BLS</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me menaruh gauze pad diatas luka korban dan menutupnya dengan medical tape</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me mengambil Traction Splint dari RA lalu membawanya ke dekat korban</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me membuka strap Traction Splint satu persatu lalu memasangnya ke kaki korban</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="row"><div class="text">/me menutup kembali strap satu persatu dan memastikan kaki korban tidak dapat bergerak</div><button class="copy-btn" onclick="cp(this)">SALIN</button></div>
+        <div class="plain-text">Triangular Bandage: Patah lengan
+Cervical Collar: Patah leher/tulang belakang
+Vacuum Splint: Patah lengan
+Traction Splint: Patah kaki
+
+4.1 Tingkat terbakarnya kulit:
+First Degree Burn: Kulit luar rusak, kemerahan, tekstur kulit kering dan terasa nyeri yang ringan.
+Second Degree Burn: Kulit luar rusak, tampak berwarna merah, tekstur lembab, nyeri parah.
+Third Degree Burn: Kulit dalam rusak, tampak berwarna putih, tekstur kering, mati rasa.
+Fourth Degree Burn: Kulit dalam rusak, tambak berwarna hitam, tekstur kasar dan kering, mati rasa.</div>
+    </div>
+
+    <div class="footer">
+        Dibuat oleh <b>MuhamadSoleh</b> &copy; 2026
+    </div>
+</div>
+
+<div id="toast">Text Lo Berhasil di salin bro!!</div>
+
+<script>
+    // Logic Stats
+    let visits = localStorage.getItem('v_sol') || 0;
+    let copies = localStorage.getItem('c_sol') || 0;
+    visits++;
+    localStorage.setItem('v_sol', visits);
+    document.getElementById('v').innerText = visits;
+    document.getElementById('c').innerText = copies;
+
+    function sc(id) {
+        document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
+        document.querySelectorAll('.nav-link').forEach(el => el.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+    }
+
+    function cp(btn) {
+        const txt = btn.parentElement.querySelector('.text').innerText;
+        navigator.clipboard.writeText(txt);
+        copies++;
+        localStorage.setItem('c_sol', copies);
+        document.getElementById('c').innerText = copies;
+        
+        const t = document.getElementById('toast');
+        t.style.display = 'block';
+        setTimeout(() => t.style.display = 'none', 1500);
+    }
+</script>
+</body>
+</html>
